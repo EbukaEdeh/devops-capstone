@@ -27,24 +27,39 @@ Status at hand-in: both capstones build and run on kind; 19 tests pass; Helm
 deploy and rollback are demonstrated; Terraform validates; the GitHub Actions
 pipeline ran successfully on `main` and pushed SHA-tagged images to GHCR; Robot
 Shop has a working dashboard, Loki logs, a Jaeger trace, a firing alert and a
-blameless postmortem. A public EC2 demo of Capstone 1 is live at the URLs below.
+blameless postmortem. A public EC2 demo of Capstone 1 was deployed and verified
+at hand-in, and has since been decommissioned to stop consuming AWS lab credits
+(see [Public demo](#public-demo-decommissioned)).
 EKS apply and Slack delivery are **not** claimed - they need AWS/Slack
 credentials and are listed in [External gaps](#external-gaps). The CI deploy job
 is present but skips until AWS OIDC is configured.
 
-## Live public demo
+## Public demo (decommissioned)
 
-The Capstone 1 Voting App is running on one EC2 instance in `eu-north-1`, using
-Docker Compose and the SHA-tagged images from GHCR:
+The Capstone 1 Voting App was deployed to a single EC2 instance in `eu-north-1`
+(Amazon Linux 2023, Docker Compose, SHA-tagged images from GHCR) behind an
+Elastic IP, with `restart: unless-stopped` containers:
 
-- Vote: **http://13.62.69.172:8080/**
-- Result: **http://13.62.69.172:8081/**
+- Vote: `http://13.62.69.172:8080/`
+- Result: `http://13.62.69.172:8081/`
 
-The instance has an Elastic IP and `restart: unless-stopped` containers, so the
-URLs survive a reboot and do not depend on a laptop running Docker. The AWS
-override is [`compose.aws.yaml`](compose.aws.yaml). This is a public demo of
-Capstone 1; the EKS Terraform remains the capstone path, and Capstone 2 (Robot
-Shop) is documented from the local kind cluster rather than deployed on AWS.
+Both endpoints returned `200`, and a vote cast through the form propagated
+through the `worker` to the result board. The recorded `GET`/`POST` transcript is
+in [`docs/evidence/aws-live-demo.txt`](docs/evidence/aws-live-demo.txt).
+
+**The instance has since been terminated and the Elastic IP released.** A
+capstone box left running keeps billing for the instance, the EBS volume *and*
+the address - a stopped instance still pays for its disk and for an attached
+Elastic IP - so it was torn down after hand-in to stay inside the AWS lab credit
+budget. The URLs above are therefore no longer reachable. That is a deliberate
+cost decision, not a broken deployment.
+
+To bring it back, the AWS override is [`compose.aws.yaml`](compose.aws.yaml);
+`docker compose -f compose.yaml -f compose.aws.yaml up -d` on any Docker host
+reproduces the same stack in about ten minutes. Prefer a `t3.micro` and skip the
+Elastic IP if credits are tight. This is a public demo of Capstone 1; the EKS
+Terraform remains the capstone path, and Capstone 2 (Robot Shop) is documented
+from the local kind cluster rather than deployed on AWS.
 
 ## What is in the box
 
